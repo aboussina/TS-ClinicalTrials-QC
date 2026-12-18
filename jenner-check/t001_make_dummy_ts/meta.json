@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_make_dummy_ts",
+  "source_file": "Programs/makeDummyTS.sas",
+  "source_blob_sha": "af8f7c009517646be6876cc3b502277daa1992ca",
+  "source_commit": "8dfc8cec2ab3c4b806cfb8a6ec782a3385a721a7",
+  "notes": "makeDummyTS macro run unmodified with outLib=myData pointed at a local libname; a PROC PRINT of the resulting TS added to show it"
+}

@@ -1,0 +1,296 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          libname myData "." ;
+NOTE: Libref MYDATA was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_1f6af93ee0fd410bb5e582956b87e38d
+5
+6          %*=========================================================;
+7          %* Title:  makeDummyTS.sas                                 ;
+8          %*                                                         ;
+9          %* Author:  Aaron Boussina, Hedral Inc.                    ;
+10         %*                                                         ;
+11         %* Purpose: Create a fake TS dataset to allow testing of   ;
+12         %*          ctGovCheck.sas.  The resulting incomplete      ;
+13         %*          TS is based on publicly available data from    ;
+14         %*          ClinicalTrials.gov for NCT04573270.            ;
+15         %*                                                         ;
+16         %* Input:  The output Libref                               ;
+17         %*                                                         ;
+18         %* Output:  TS.sas7bdat                                    ;
+19         %*                                                         ;
+20         %* Revisions:                                              ;
+21         %* AB 22OCT2020:  N/A, initial release.                    ;
+22         %*=========================================================;
+23
+24         %macro makeDummyTS (outLib = WORK /* SAS library for output file */);
+25
+26         %*  Assign values from ClinicalTrials.gov to TS Variables;
+27         %*  Use a numeric suffix for multiple values per item (eg INDIC2);
+28         data TS00;
+29         	ACTSUB = "40";
+30         	ADAPT = 'N';
+31         	ADDON = 'N';
+32         	AGEMAX = "";
+33         	AGEMIN = "P18Y";
+34         	DCUTDESC = "DATABASE LOCK";
+35         	DCUTDTC =  "2020-09-01";
+36         	EXTTIND = 'N';
+37         	FCNTRY = 'USA';
+38         	HLTSUBJI = 'Y';
+39         	INDIC = "Covid19";
+40         	INDIC2 = "Prophylaxis";
+41         	INTMODEL = "SINGLE GROUP";
+42         	INTTYPE = "BIOLOGIC";
+43         	LENGTH = "P4M";
+44         	NARMS = '4';
+45         	NCOHORT = '1';
+46         	OBJPRIM = "Survival Rate in COVID-19 infected patients admitted to hospital for complications";
+47         	OBJPRIM2 = "Contraction Rate of COVID-19 in healthy healthcare workers following patients admitted to hospital for complications due to COVID-19";
+48         	OBJSEC = "";
+49         	OUTMSPRI = "Survival Rate in COVID-19 infected patients admitted to hospital for complications";
+50         	PCLAS = "Mesenchymal Stem Cell Solution";
+51         	PLANSUB = "50";
+52         	RANDOM = 'Y';
+53         	RANDQT = "0.67";
+54         	REGID = "NCT04573270";
+55         	SDTIGVER = "3.2";
+56         	SDTMVER = "1.4";
+57         	SEXPOP = "BOTH";
+58         	SPONSOR = "Thomas Advanced Medical LLC";
+59         	SSTDTC = "2020-04-24";
+60         	SENDTC = "2020-09-01";
+61         	STOPRULE = "INTERIM ANALYSIS FOR FUTILITY";
+62         	STYPE = "INTERVENTIONAL";
+63         	TBLIND = "DOUBLE BLIND";
+64         	TCNTRL = "PLACEBO";
+65         	TDIGRP = "";
+66         	TINDTP = "TREATMENT";
+67         	TITLE = "A Pilot Phase Study Evaluating the Effects of a Single Mesenchymal Stem Cell Injection in Patients With Suspected or Confirmed COVID-19 Infection and Healthcare Providers Exposed to Coronavirus Patients";
+68         	TPHASE = "PHASE I TRIAL";
+69         	TRT = "PrimePro";
+70         	TTYPE = "EFFICACY";
+71         	TTYPE2= "SAFETY";
+72         	output;
+73         run;
+74
+75
+76         %* Convert Variables to Value-Level items;
+77         data TS01 (keep = TSSEQ TSPARMCD TSVAL);
+78           length TSPARMCD TSVAL $200.;
+79           set TS00;
+80
+81           %* Create array of all variables and output the variable name as;
+82           %* TSPARMCD and the variable value as TSVAL;
+83           array AllVars{*} _ALL_;
+84           do i = 1 to dim(AllVars);
+85             TSSEQ = 1;
+86             TSPARMCD = vname(AllVars{i});
+87
+88             %* Account for Multiple Values per TSPARMCD;
+89             if input(substr(reverse(strip(TSPARMCD)), 1, 1), ??8.) ^= . then do;
+90               TSSEQ = input(substr(reverse(strip(TSPARMCD)), 1, 1), ??8.);
+91               TSPARMCD = substr(TSPARMCD, 1, length(strip(TSPARMCD))-1);
+92             end;
+93
+94             TSVAL = AllVars{i};
+95             if TSVAL ^in ("TSPARMCD", "TSVAL") then output;
+96           end;
+97         run;
+98
+99         proc sort data = TS01;
+100          by TSPARMCD TSSEQ;
+101        run;
+102
+103        %*  Assign TSPARM from TSPARMCD.;
+104        %*  Not needed for ctGovCheck, just included for completeness.;
+105        proc format;
+106          value $TSPARM
+107        	"ACTSUB" = "Actual Number of Subjects"
+108        	"ADAPT" = "Adaptive Design"
+109        	"ADDON" = "Added on to Existing Treatments"
+110        	"AGEMAX" = "Planned Maximum Age of Subjects"
+111        	"AGEMIN" = "Planned Minimum Age of Subjects"
+112        	"DCUTDESC" = "Data Cutoff Description"
+113        	"DCUTDTC" =  "Data Cutoff Date"
+114        	"EXTTIND" = "Extension Trial Indicator"
+115        	"FCNTRY" = "Planned Country of Investigational Sites"
+116        	"HLTSUBJI" = "Healthy Subject Indicator"
+117        	"INDIC" = "Trial Disease/Condition Indication"
+118        	"INTMODEL" = "Intervention Model"
+119        	"INTTYPE" = "Intervention Type"
+120        	"LENGTH" = "Trial Length"
+121        	"NARMS" = "Planned Number of Arms"
+122        	"NCOHORT" = "Number of Groups/Cohorts"
+123        	"OBJPRIM" = "Trial Primary Objective"
+124        	"OBJSEC" = "Trial Secondary Objective"
+125        	"OUTMSPRI" = "Primary Outcome Measure"
+126        	"PCLAS" = "Pharmacologic Class"
+127        	"PLANSUB" = "Planned Number of Subjects"
+128        	"RANDOM" = "Trial is Randomized"
+129        	"RANDQT" = "Randomization Quotient"
+130        	"REGID" = "Registry Identifier"
+131        	"SDTIGVER" = "SDTM IG Version"
+132        	"SDTMVER" = "SDTM Version"
+133        	"SSTDTC" = "Study Start Date"
+134        	"SENDTC" = "Study End Date"
+135        	"SEXPOP" = "Sex of Participants"
+136        	"SPONSOR" = "Clinical Study Sponsor"
+137        	"STOPRULE" = "Study Stop Rules"
+138        	"STYPE" = "Study Type"
+139        	"TBLIND" = "Trial Blinding Schema"
+140        	"TCNTRL" = "Control Type"
+141        	"TDIGRP" = "Diagnosis Group"
+142        	"TINDTP" = "Trial Intent Type"
+143        	"TITLE" = "Trial Title"
+144        	"TPHASE" = "Trial Phase Classification"
+145        	"TRT" =  "Investigational Therapy or Treatment"
+146        	"TTYPE" = "Trial Type"
+147          ;
+148        run;
+149
+150        data &outLib..TS (label = "Trial Summary");
+151          label STUDYID = "Study Identifier"
+152          DOMAIN = "Domain Abbreviation"
+153          TSSEQ = "Sequence Number"
+154          TSGRPID = "Group ID"
+155          TSPARMCD = "Trial Summary Parameter Short Name"
+156          TSPARM = "Trial Summary Parameter"
+157          TSVAL = "Parameter Value"
+158          TSVALNF = "Parameter Null Flavor"
+159          TSVALCD = "Parameter Value Code"
+160          TSVCDREF = "Name of the Reference Terminology"
+161          TSVCDVER = "Version of the Reference Terminology"
+162          ;
+163
+164          length TSVCDREF $20.;
+165
+166          set TS01;
+167          TSPARM = put(TSPARMCD, $TSPARM.);
+168          STUDYID = "Pro00043080";
+169          DOMAIN = "TS";
+170
+171          %* Set TSVCDREF with appropriate terminology;
+172          %* Again, not needed for ctGovCheck.sas but
+173             will be included for completeness;
+174          if TSPARMCD = "INDIC" then TSVCDREF = "SNOMED";
+175          if TSPARMCD = "TRT" then  TSVCDREF = "UNII";
+176          if TSPARMCD = "FCNTRY" then TSVCDREF = "ISO 3166";
+177          if TSPARMCD = "PCLAS" then TSVCDREF = "NDF-RT";
+178          if TSPARMCD = "TDIGRP" then TSVCDREF = "SNOMED";
+179
+180          if TSVAL = '' then TSVALNF = "NA";
+181
+182          %* Set additional variables to null/arbitrary values since they are not;
+183          %* needed for ctGovCheck.sas;
+184          TSGRPID = '';
+185          TSVALCD = '';
+186          if TSVCDREF ^= '' then TSVCDVER = '2020-01-01';
+187        run;
+188
+189        %mend makeDummyTS;
+190
+191        %makeDummyTS(outLib = myData);
+
+NOTE: The data set WORK.TS00 has 1 observations and 43 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+NOTE: Invalid argument to function INPUT.
+TSPARMCD=TTYPE TSVAL=SAFETY ACTSUB=40 ADAPT=N ADDON=N AGEMAX=  AGEMIN=P18Y DCUTDESC=DATABASE LOCK DCUTDTC=2020-09-01
+EXTTIND=N FCNTRY=USA HLTSUBJI=Y INDIC=Covid19 INDIC2=Prophylaxis INTMODEL=SINGLE GROUP INTTYPE=BIOLOGIC LENGTH=P4M
+NARMS=4 NCOHORT=1 OBJPRIM=Survival Rate in COVID-19 infected patients admitted to hospital for complications
+OBJPRIM2=Contraction Rate of COVID-19 in healthy healthcare workers following patients admitted to hospital for complications due to COVID-19
+OBJSEC=  OUTMSPRI=Survival Rate in COVID-19 infected patients admitted to hospital for complications
+PCLAS=Mesenchymal Stem Cell Solution PLANSUB=50 RANDOM=Y RANDQT=0.67 REGID=NCT04573270 SDTIGVER=3.2 SDTMVER=1.4
+SEXPOP=BOTH SPONSOR=Thomas Advanced Medical LLC SSTDTC=2020-04-24 SENDTC=2020-09-01
+STOPRULE=INTERIM ANALYSIS FOR FUTILITY STYPE=INTERVENTIONAL TBLIND=DOUBLE BLIND TCNTRL=PLACEBO TDIGRP=  TINDTP=TREATMENT
+TITLE=A Pilot Phase Study Evaluating the Effects of a Single Mesenchymal Stem Cell Injection in Patients With Suspected or Confirmed COVID-19 Infection and Healthcare Providers Exposed to Coronavirus Patients
+TPHASE=PHASE I TRIAL TRT=PrimePro TTYPE=EFFICACY TTYPE2=SAFETY i=46 TSSEQ=2 _ERROR_=1 _N_=1
+NOTE: Mathematical operations could not be performed at the following
+      places. The results of the operations have been set to missing
+      values.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 1 observations read from the data set WORK.TS00.
+NOTE: The data set WORK.TS01 has 43 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: There were 43 observations read from the data set WORK.TS01.
+NOTE: The data set WORK.TS01 has 43 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Format $TSPARM has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 43 observations read from the data set WORK.TS01.
+NOTE: The data set MYDATA.TS has 43 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+192
+193        proc print data=myData.TS noobs; var TSSEQ TSPARMCD TSVAL; run;
+
+NOTE: There were 43 observations read from the data set MYDATA.TS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

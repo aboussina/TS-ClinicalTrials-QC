@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-12-18T04:56:04.715545Z",
+  "_captured_run_id": "r_4dee31b4d461496d9145a68762dd45c5",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "Format $STANAG has been output."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
