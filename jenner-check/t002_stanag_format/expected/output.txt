@@ -1,0 +1,10 @@
+                                                   The Jenner System               04:55 Friday, December 18, 2026     1
+
+                                         name                             code
+
+                                         United States                    USA
+                                         Germany                          DEU
+                                         Viet Nam                         VNM
+                                         Holy See (Vatican City State)    VAT
+                                         Zimbabwe                         ZWE
+

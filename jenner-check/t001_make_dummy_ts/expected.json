@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-18T04:56:04.700900Z",
+  "_captured_run_id": "r_1f6af93ee0fd410bb5e582956b87e38d",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.TS00 has 1 observations and 43 variables.",
+    "The data set MYDATA.TS has 43 observations and 11 variables.",
+    "Format $TSPARM has been output."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

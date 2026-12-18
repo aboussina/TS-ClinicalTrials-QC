@@ -1,0 +1,94 @@
+                                                   The Jenner System               04:55 Friday, December 18, 2026     1
+
+TSSEQ    TSPARMCD
+
+  1      ACTSUB
+  1      ADAPT
+  1      ADDON
+  1      AGEMAX
+  1      AGEMIN
+  1      DCUTDESC
+  1      DCUTDTC
+  1      EXTTIND
+  1      FCNTRY
+  1      HLTSUBJI
+  1      INDIC
+  2      INDIC
+  1      INTMODEL
+  1      INTTYPE
+  1      LENGTH
+  1      NARMS
+  1      NCOHORT
+  1      OBJPRIM
+  2      OBJPRIM
+  1      OBJSEC
+  1      OUTMSPRI
+  1      PCLAS
+  1      PLANSUB
+  1      RANDOM
+  1      RANDQT
+  1      REGID
+  1      SDTIGVER
+  1      SDTMVER
+  1      SENDTC
+  1      SEXPOP
+  1      SPONSOR
+  1      SSTDTC
+  1      STOPRULE
+  1      STYPE
+  1      TBLIND
+  1      TCNTRL
+  1      TDIGRP
+  1      TINDTP
+  1      TITLE
+  1      TPHASE
+  1      TRT
+  1      TTYPE
+  2      TTYPE
+
+TSVAL
+
+40
+N
+N
+
+P18Y
+DATABASE LOCK
+2020-09-01
+N
+USA
+Y
+Covid19
+Prophylaxis
+SINGLE GROUP
+BIOLOGIC
+P4M
+4
+1
+Survival Rate in COVID-19 infected patients admitted to hospital for complications
+Contraction Rate of COVID-19 in healthy healthcare workers following patients admitted to hospital for complications due
+
+Survival Rate in COVID-19 infected patients admitted to hospital for complications
+Mesenchymal Stem Cell Solution
+50
+Y
+0.67
+NCT04573270
+3.2
+1.4
+2020-09-01
+BOTH
+Thomas Advanced Medical LLC
+2020-04-24
+INTERIM ANALYSIS FOR FUTILITY
+INTERVENTIONAL
+DOUBLE BLIND
+PLACEBO
+
+TREATMENT
+A Pilot Phase Study Evaluating the Effects of a Single Mesenchymal Stem Cell Injection in Patients With Suspected or Con
+PHASE I TRIAL
+PrimePro
+EFFICACY
+SAFETY
+

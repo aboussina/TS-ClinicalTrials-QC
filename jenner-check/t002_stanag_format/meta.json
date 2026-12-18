@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_stanag_format",
+  "source_file": "Formats/STANAG1059.sas",
+  "source_blob_sha": "4459173381b572ff627a9de4051accf0c27d474a",
+  "source_commit": "8dfc8cec2ab3c4b806cfb8a6ec782a3385a721a7",
+  "notes": "STANAG1059 $stanag format run unmodified, plus a small caller DATA step and PROC PRINT with five sample country names"
+}
